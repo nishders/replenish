@@ -1,6 +1,5 @@
-import Image from 'next/image';
-import { sceneSrc, type Flavour } from '@/components/ds/assets';
 import { Sticker } from '@/components/ds/Sticker';
+import { FlavourArt } from '@/components/product/FlavourArt';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
 import type { Product } from '@/lib/supabase';
 import { AddToCartButton } from './AddToCartButton';
@@ -8,25 +7,13 @@ import s from './shop.module.css';
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
-const FLAVOUR_SLUGS: Flavour[] = ['vanilla', 'chocolate', 'strawberry', 'latte'];
-const isFlavour = (slug: string): slug is Flavour => (FLAVOUR_SLUGS as string[]).includes(slug);
-
 const formatPrice = (price: number) => `£${Number(price).toFixed(2)}`;
 
 function ProductCard({ product }: { product: Product }) {
-  // Cards show the flavour's scene art; anything without one falls back to the product's own image.
-  const img = isFlavour(product.slug) ? sceneSrc(product.slug) : product.image_path;
   return (
     <article className={s.card}>
       <div className={s.cardArt}>
-        <Image
-          src={img}
-          alt={`${product.name} can`}
-          width={673}
-          height={841}
-          sizes="(max-width: 1100px) 50vw, 25vw"
-          className={s.cardImg}
-        />
+        <FlavourArt art={product} alt={`${product.name} can`} sizes="(max-width: 1100px) 50vw, 25vw" className={s.cardImg} />
         <span className={s.cardSticker}>
           <span className={s.desk}>
             <Sticker tone="free" rotate={8}>

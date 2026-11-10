@@ -1,0 +1,16 @@
+/* Box for cut-out pack images and the no-image placeholder. Size/border/radius come from the caller's class. */
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pack {
+  object-fit: contain;
+  padding: 10%;
+}
+.none {
+  font-family: var(--font-hand);
+  font-size: 28px;
+  color: var(--ink-500);
+}

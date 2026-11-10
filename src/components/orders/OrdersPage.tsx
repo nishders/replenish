@@ -1,32 +1,28 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import c from '@/components/cart/cart.module.css';
-import { sceneSrc, type Flavour } from '@/components/ds/assets';
 import { Button } from '@/components/ds/Button';
 import { Icon } from '@/components/ds/Icon';
 import { IconButton } from '@/components/ds/IconButton';
 import { Message } from '@/components/ds/Message';
 import { Ticker } from '@/components/ds/Ticker';
 import { OrderDate } from '@/components/order/OrderDate';
+import { FlavourArt } from '@/components/product/FlavourArt';
 import { SHOP_HREF } from '@/components/site/content';
 import { cartActions } from '@/lib/cart';
+import { cansIn, type Order } from '@/lib/orders';
 import s from './orders.module.css';
 
 const cx = (...k: (string | false | undefined)[]) => k.filter(Boolean).join(' ');
 
 export const ORDER_JOKES = ['a proud history of nothing', 'lifetime protein delivered: 0g', 'lifetime spend: £0.00', 'estimated delivery: never', 'order again. we dare you'];
-const FLAVOURS: Flavour[] = ['vanilla', 'chocolate', 'strawberry', 'latte'];
 const PAGE = 6;
 const SHOWN_TILES = 3;
 const AGAIN_MS = 1600;
 
-export type PastOrderItem = { slug: string; name: string; image_path: string; quantity: number };
-export type PastOrder = { number: string; createdAt: string; items: PastOrderItem[] };
 
-const thumbSrc = (i: PastOrderItem) => ((FLAVOURS as string[]).includes(i.slug) ? sceneSrc(i.slug as Flavour) : i.image_path);
 const cansLine = (n: number) => `${n} can${n === 1 ? '' : 's'} · 0g protein`;
 
 // `count` is null while orders are still loading.
@@ -94,13 +90,13 @@ function Steps() {
   );
 }
 
-function OrderCard({ order }: { order: PastOrder }) {
+function OrderCard({ order }: { order: Order }) {
   const router = useRouter();
   const [flag, setFlag] = useState<'added' | 'full' | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const cans = order.items.reduce((n, i) => n + i.quantity, 0);
+  const cans = cansIn(order);
   const shown = order.items.slice(0, SHOWN_TILES);
   const extra = order.items.length - shown.length;
   const view = () => router.push(`/order/${order.number}`);
@@ -108,7 +104,8 @@ function OrderCard({ order }: { order: PastOrder }) {
   // Puts this order's flavours back in the cart (each still capped at 10).
   const again = () => {
     if (flag) return;
-    const added = cartActions.addMany(order.items.map((i) => ({ slug: i.slug, quantity: i.quantity })));
+    // Flavours that are no longer in the shop (hidden or deleted) can't be re-ordered.
+    const added = cartActions.addMany(order.items.flatMap((i) => (i.slug ? [{ slug: i.slug, quantity: i.quantity }] : [])));
     setFlag(added ? 'added' : 'full');
     timer.current = setTimeout(() => setFlag(null), AGAIN_MS);
   };
@@ -131,8 +128,8 @@ function OrderCard({ order }: { order: PastOrder }) {
       <div className={s.orderBody}>
         <ul aria-label="items" className={s.tiles}>
           {shown.map((i) => (
-            <li key={i.slug} className={s.tile}>
-              <Image src={thumbSrc(i)} alt={`${i.name} can`} width={192} height={192} className={s.tileImg} />
+            <li key={i.name} className={s.tile}>
+              <FlavourArt art={i} alt={`${i.name} can`} width={192} height={192} sizes="96px" className={s.tileImg} />
               <span className={s.tileName}>{i.name}</span>
               <span aria-label={`quantity ${i.quantity}`} className={s.tileQty}>
                 × {i.quantity}
@@ -182,7 +179,7 @@ function OrderCard({ order }: { order: PastOrder }) {
   );
 }
 
-export function OrdersPage({ orders, failed }: { orders: PastOrder[]; failed: boolean }) {
+export function OrdersPage({ orders, failed }: { orders: Order[]; failed: boolean }) {
   const router = useRouter();
   const [limit, setLimit] = useState(PAGE);
   const [retrying, setRetrying] = useState(false);

@@ -2,7 +2,8 @@
 
 import { headers } from 'next/headers';
 import { sendOrderEmail } from '@/lib/order-email';
-import { formatOrderNumber, type OrderLine } from '@/lib/orders';
+import { formatOrderNumber } from '@/lib/orders';
+import { getOrder } from '@/lib/orders-data';
 import { getServerSupabase } from '@/lib/supabase-server';
 
 export type PlaceOrderResult = { ok: true; orderNumber: string } | { ok: false; reason: 'login' | 'empty' | 'failed' };
@@ -30,20 +31,12 @@ export async function placeOrder(items: CartItem[]): Promise<PlaceOrderResult> {
     return { ok: false, reason: error?.message?.includes('cart is empty') ? 'empty' : 'failed' };
   }
 
-  // Read the saved order back (names come from the products table) for the email.
-  const { data: order } = await supabase
-    .from('orders')
-    .select('created_at, order_items(quantity, products(slug, name, sort_order))')
-    .eq('order_number', orderNumber)
-    .single();
-
+  // Read the saved order back for the email (names are saved with the order).
+  const order = await getOrder(supabase, orderNumber);
   if (order && user.email) {
-    const lines: OrderLine[] = (order.order_items as unknown as { quantity: number; products: { slug: string; name: string; sort_order: number } }[])
-      .sort((a, b) => a.products.sort_order - b.products.sort_order)
-      .map((i) => ({ slug: i.products.slug, name: i.products.name, quantity: i.quantity }));
     const h = await headers();
     const origin = h.get('origin') ?? `https://${h.get('host')}`;
-    await sendOrderEmail({ to: user.email, orderNumber, createdAt: order.created_at, lines, origin });
+    await sendOrderEmail({ to: user.email, order, origin });
   }
 
   return { ok: true, orderNumber: formatOrderNumber(orderNumber) };

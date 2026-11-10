@@ -1,5 +1,5 @@
 import 'server-only';
-import { formatOrderDate, formatOrderNumber, type OrderLine } from './orders';
+import { cansIn, formatOrderDate, type Order, type OrderItem } from './orders';
 
 // Order confirmation email, sent by the website's server through Resend's API (not by Supabase).
 // Brand-font text is images hosted on the live site, like the Supabase auth email templates.
@@ -10,8 +10,8 @@ const FROM = 'replenish <noreply@mail.replenish.oldmonkeygames.com>';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-function html({ number, date, lines, link }: { number: string; date: string; lines: OrderLine[]; link: string }) {
-  const count = lines.reduce((n, l) => n + l.quantity, 0);
+function html({ number, date, lines, link }: { number: string; date: string; lines: OrderItem[]; link: string }) {
+  const count = cansIn({ items: lines });
   const rows = lines
     .map(
       (l) => `<tr>
@@ -112,7 +112,7 @@ function html({ number, date, lines, link }: { number: string; date: string; lin
 </html>`;
 }
 
-function text({ number, date, lines, link }: { number: string; date: string; lines: OrderLine[]; link: string }) {
+function text({ number, date, lines, link }: { number: string; date: string; lines: OrderItem[]; link: string }) {
   return [
     `order placed! nothing is on its way.`,
     ``,
@@ -127,14 +127,14 @@ function text({ number, date, lines, link }: { number: string; date: string; lin
 }
 
 // Sends the confirmation. Returns false (never throws) so a failed email never undoes a placed order.
-export async function sendOrderEmail({ to, orderNumber, createdAt, lines, origin }: { to: string; orderNumber: number; createdAt: string; lines: OrderLine[]; origin: string }) {
+export async function sendOrderEmail({ to, order, origin }: { to: string; order: Order; origin: string }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.warn('[order-email] RESEND_API_KEY is not set; skipping the confirmation email');
     return false;
   }
-  const number = formatOrderNumber(orderNumber);
-  const data = { number, date: formatOrderDate(createdAt, 'UTC'), lines, link: `${origin}/order/${number}` };
+  const number = order.number;
+  const data = { number, date: formatOrderDate(order.createdAt, 'UTC'), lines: order.items, link: `${origin}/order/${number}` };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',

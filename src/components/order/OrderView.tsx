@@ -1,22 +1,21 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import c from '@/components/cart/cart.module.css';
-import { sceneSrc, type Flavour } from '@/components/ds/assets';
 import { Button } from '@/components/ds/Button';
 import { Icon } from '@/components/ds/Icon';
 import { IconButton } from '@/components/ds/IconButton';
 import { Ticker } from '@/components/ds/Ticker';
+import { FlavourArt } from '@/components/product/FlavourArt';
 import { ORDERS_HREF, SHOP_HREF } from '@/components/site/content';
+import { cansIn, type Order } from '@/lib/orders';
 import { OrderDate } from './OrderDate';
 import s from './order.module.css';
 
 const cx = (...k: (string | false | undefined)[]) => k.filter(Boolean).join(' ');
 
 const JOKES = ['your order of nothing is on its way', 'estimated delivery: never', 'lifetime protein delivered: 0g', 'returns policy: there is nothing to return'];
-const FLAVOURS: Flavour[] = ['vanilla', 'chocolate', 'strawberry', 'latte'];
 const CHIPS = ['0g', '✶', 'free', '0ml', 'nish', '✓', '✶', '0g', 'free', '✶'];
 const FILLS = [
   ['var(--zest-500)', 'var(--ink-900)'],
@@ -24,10 +23,7 @@ const FILLS = [
   ['var(--nish-500)', 'var(--cream-50)'],
 ];
 
-export type OrderItem = { slug: string; name: string; image_path: string; quantity: number };
-export type Order = { number: string; createdAt: string; items: OrderItem[] };
 
-const thumbSrc = (i: OrderItem) => ((FLAVOURS as string[]).includes(i.slug) ? sceneSrc(i.slug as Flavour) : i.image_path);
 
 // 0g / free / ✶ chips burst out from the middle once (calmer fade-in with reduced motion). Never blocks clicks.
 function useConfetti(host: React.RefObject<HTMLDivElement | null>) {
@@ -93,7 +89,7 @@ function Confirmed({ order, email }: { order: Order; email: string }) {
   const router = useRouter();
   const hero = useRef<HTMLDivElement>(null);
   useConfetti(hero);
-  const count = order.items.reduce((n, i) => n + i.quantity, 0);
+  const count = cansIn(order);
 
   return (
     <main>
@@ -124,8 +120,8 @@ function Confirmed({ order, email }: { order: Order; email: string }) {
           </div>
           <ul className={s.items}>
             {order.items.map((i) => (
-              <li key={i.slug} className={s.item}>
-                <Image src={thumbSrc(i)} alt={`${i.name} can`} width={128} height={128} className={s.itemImg} />
+              <li key={i.name} className={s.item}>
+                <FlavourArt art={i} alt={`${i.name} can`} width={128} height={128} sizes="64px" className={s.itemImg} />
                 <span className={s.itemName}>{i.name}</span>
                 <span aria-label={`quantity ${i.quantity}`} className={s.itemQty}>
                   × {i.quantity}

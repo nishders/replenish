@@ -1,16 +1,15 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { placeOrder, type PlaceOrderResult } from '@/app/checkout/actions';
 import c from '@/components/cart/cart.module.css';
-import { sceneSrc, type Flavour } from '@/components/ds/assets';
 import { Button } from '@/components/ds/Button';
 import { Icon } from '@/components/ds/Icon';
 import { IconButton } from '@/components/ds/IconButton';
 import { Message } from '@/components/ds/Message';
 import { Ticker } from '@/components/ds/Ticker';
+import { FlavourArt } from '@/components/product/FlavourArt';
 import { CART_HREF, LOGIN_HREF, SHOP_HREF } from '@/components/site/content';
 import { cartActions, useCart } from '@/lib/cart';
 import { getBrowserSupabase } from '@/lib/supabase-browser';
@@ -20,8 +19,6 @@ import s from './checkout.module.css';
 const cx = (...k: (string | false | undefined)[]) => k.filter(Boolean).join(' ');
 
 const JOKES = ['payment method: vibes', 'delivery address: not required', 'lifetime protein delivered: 0g', 'returns policy: there is nothing to return'];
-const FLAVOURS: Flavour[] = ['vanilla', 'chocolate', 'strawberry', 'latte'];
-const thumbSrc = (p: Product) => ((FLAVOURS as string[]).includes(p.slug) ? sceneSrc(p.slug as Flavour) : p.image_path);
 const PACKING_MS = 1800; // long enough to enjoy "packing nothing..."
 
 type Status = 'idle' | 'placing' | 'failed';
@@ -142,7 +139,7 @@ export function CheckoutPage({ products, email, footer }: { products: Product[] 
       <ul className={s.items}>
         {rows.map(({ product: p, qty }) => (
           <li key={p.slug} className={s.item}>
-            <Image src={thumbSrc(p)} alt={`${p.name} can`} width={128} height={128} className={s.itemImg} />
+            <FlavourArt art={p} alt={`${p.name} can`} width={128} height={128} sizes="64px" className={s.itemImg} />
             <span className={s.itemName}>{p.name}</span>
             <span aria-label={`quantity ${qty}`} className={s.itemQty}>
               × {qty}
