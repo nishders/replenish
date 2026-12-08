@@ -1,0 +1,177 @@
+/* 404 page. Desktop matches the 1440 artboard, phone the 390 one (≤760px). */
+
+.page {
+  overflow-x: clip;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+  padding: 96px 56px;
+  border-bottom: var(--rule);
+}
+.figure {
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* "4 · lens · 4" on one centre line; the lens stands in for the 0. Sizes are in em, so font-size scales it all. */
+.lockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.03em;
+  font-family: var(--font-display);
+  font-size: 240px;
+  line-height: 1;
+  color: var(--ink-900);
+}
+.digit {
+  display: block;
+  position: relative;
+  z-index: 1; /* the 4s sit in front, so the handle tucks behind the right 4 */
+  line-height: 1;
+}
+.lens {
+  display: block;
+  flex-shrink: 0;
+  position: relative;
+  top: 0.04em;
+  width: 0.76em;
+  height: 0.76em;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  animation: tilt 3.4s var(--ease-in-out) infinite; /* the magnifying glass tilts back and forth, finding nothing */
+}
+@keyframes tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    animation: none;
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 760px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: var(--border-thick) solid var(--ink-900);
+  border-radius: var(--radius-pill);
+  background: var(--zest-500);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  transform: rotate(-3deg);
+}
+.h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 72px;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.line {
+  font-size: 21px;
+  line-height: 1.5;
+  margin: -4px 0 0;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+.aside {
+  font-family: var(--font-hand);
+  font-size: 26px;
+  color: var(--nish-500);
+  transform: rotate(-3deg);
+  margin: 0;
+}
+.jokes {
+  border-bottom: var(--rule);
+}
+
+/* narrower laptops and tablets: same layout, slightly smaller type */
+@media (max-width: 1100px) {
+  .main {
+    padding: 80px 40px;
+  }
+  .lockup {
+    font-size: 200px;
+  }
+  .h1 {
+    font-size: 60px;
+  }
+}
+
+/* ---------- phone (≤760) ---------- */
+@media (max-width: 760px) {
+  .main {
+    gap: 20px;
+    padding: 40px 16px 48px;
+  }
+  .figure {
+    margin-bottom: 12px;
+  }
+  .lockup {
+    font-size: 128px;
+  }
+  .copy {
+    display: contents;
+  }
+  .tag {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .h1 {
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .line {
+    font-size: 17px;
+  }
+  .buttons {
+    align-self: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .buttons > *,
+  .buttons button {
+    width: 100%;
+    justify-content: center;
+  }
+  .aside {
+    font-size: 22px;
+  }
+}

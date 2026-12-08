@@ -28,17 +28,19 @@ const truthLinks = [
   { label: 'what is this?', href: ABOUT_HREF },
 ];
 
+const githubLink = { label: 'github', href: GITHUB_HREF };
+
 export const FOOTER_COLUMNS: FooterColumn[] = [
   { title: 'shop', links: flavourLinks },
   { title: 'account', links: accountLinks },
-  { title: 'the truth', links: [...truthLinks, { label: 'github', href: GITHUB_HREF }] },
+  { title: 'the truth', links: [...truthLinks, githubLink] },
 ];
 
-// The phone footer drops github and stacks "the truth" under "account".
+// The phone footer has the same links, with "the truth" stacked under "account".
 export const PHONE_FOOTER_COLUMNS: FooterColumn[] = [
   { title: 'shop', links: flavourLinks },
   { title: 'account', links: accountLinks },
-  { title: 'the truth', links: truthLinks },
+  { title: 'the truth', links: [...truthLinks, githubLink] },
 ];
 
 export const CREDIT = 'designed & built by nish';
