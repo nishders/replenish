@@ -1,4 +1,4 @@
-// Proves the admin rules live in the database, not the website.
+// Proves the admin and review rules live in the database, not the website.
 // Logs in as a (non-admin) account and tries every admin action straight against Supabase,
 // skipping the website entirely. Every line should say "blocked".
 //
@@ -58,6 +58,32 @@ report("see other people's orders", others === 0, `sees ${orders.data?.length ??
 const upload = await supabase.storage.from('pack-images').upload(`rule-test-${Date.now()}.png`, new Blob(['x'], { type: 'image/png' }));
 report('upload a pack image', !!upload.error, upload.error?.message);
 
-console.log(failures ? `\n${failures} rule(s) let this account through.` : '\nall admin actions were refused by the database.');
+// Reviews: only for flavours you ordered, only your own to edit or delete, emails for admins only.
+const { data: live } = await supabase.from('products').select('id, name');
+let notOrdered = null;
+for (const p of live ?? []) {
+  const { data: ordered } = await supabase.rpc('has_ordered', { p_product_id: p.id });
+  if (ordered === false) {
+    notOrdered = p;
+    break;
+  }
+}
+if (notOrdered) {
+  const wrote = await supabase.from('reviews').insert({ product_id: notOrdered.id, rating: 5, body: 'rule test' });
+  report(`review ${notOrdered.name}, which this account never ordered`, !!wrote.error, wrote.error?.message);
+} else {
+  console.log('skipped    review a flavour never ordered  (this account has ordered every flavour)');
+}
+
+const othersEdited = await supabase.from('reviews').update({ rating: 1 }).neq('user_id', login.user.id).select('id');
+report("edit someone else's review", !othersEdited.error ? othersEdited.data.length === 0 : true, othersEdited.error?.message ?? `${othersEdited.data.length} rows changed`);
+
+const othersDeleted = await supabase.from('reviews').delete().neq('user_id', login.user.id).select('id');
+report("delete someone else's review", !othersDeleted.error ? othersDeleted.data.length === 0 : true, othersDeleted.error?.message ?? `${othersDeleted.data.length} rows deleted`);
+
+const emails = await supabase.rpc('review_emails');
+report("see reviewers' emails", !!emails.error || emails.data.length === 0, emails.error?.message ?? `${emails.data.length} emails returned`);
+
+console.log(failures ? `\n${failures} rule(s) let this account through.` : '\nall admin and review rules held: the database refused every attempt.');
 await supabase.auth.signOut();
 process.exit(failures ? 1 : 0);

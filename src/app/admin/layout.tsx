@@ -23,12 +23,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
 
-  const [products, orders] = await Promise.all([
+  const [products, orders, reviews] = await Promise.all([
     supabase.from('products').select('id', { count: 'exact', head: true }),
     supabase.from('orders').select('id', { count: 'exact', head: true }),
+    supabase.from('reviews').select('id', { count: 'exact', head: true }),
   ]);
   return (
-    <AdminShell email={user.email ?? 'admin'} counts={{ products: products.count ?? 0, orders: orders.count ?? 0 }}>
+    <AdminShell email={user.email ?? 'admin'} counts={{ products: products.count ?? 0, orders: orders.count ?? 0, reviews: reviews.count ?? 0 }}>
       {children}
     </AdminShell>
   );

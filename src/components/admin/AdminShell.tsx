@@ -11,9 +11,10 @@ import s from './admin.module.css';
 const SECTIONS = [
   { href: '/admin', label: 'products', icon: 'shopping-bag', match: (p: string) => p === '/admin' || p.startsWith('/admin/products') },
   { href: '/admin/orders', label: 'orders', icon: 'package', match: (p: string) => p.startsWith('/admin/orders') },
+  { href: '/admin/reviews', label: 'reviews', icon: 'star', match: (p: string) => p.startsWith('/admin/reviews') },
 ] as const;
 
-export type SectionCounts = { products: number; orders: number };
+export type SectionCounts = { products: number; orders: number; reviews: number };
 
 // Admin frame: "admin mode" bar, sidebar (desktop) or logo bar + tabs (phone), then the section's page.
 export function AdminShell({ email, counts, children }: { email: string; counts: SectionCounts; children: ReactNode }) {

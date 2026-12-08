@@ -79,6 +79,16 @@ export async function setProductLive(id: number, live: boolean): Promise<ActionR
   return { ok: true, id };
 }
 
+// Removes any visitor's review (the database only lets admins delete other people's reviews).
+export async function removeReview(id: number): Promise<ActionResult> {
+  const { supabase, isAdmin } = await checkAdmin();
+  if (!isAdmin) return NOT_ADMIN;
+  const { error } = await supabase.from('reviews').delete().eq('id', id);
+  if (error) return (console.error('[admin] remove review', error.message), FAILED);
+  refreshPages();
+  return { ok: true };
+}
+
 // Past orders keep the flavour's name (saved with each order item), so deleting never breaks them.
 export async function deleteProduct(id: number): Promise<ActionResult> {
   const { supabase, isAdmin } = await checkAdmin();

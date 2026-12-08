@@ -28,3 +28,11 @@ export async function getProducts(): Promise<Product[]> {
   if (error) throw new Error(`Could not load products: ${error.message}`);
   return data;
 }
+
+// Average rating and review count per flavour id (from the product_ratings summary). Empty if it can't load.
+export async function getRatings(): Promise<Record<number, { average: number; count: number }>> {
+  if (!url || !key) return {};
+  const { data, error } = await createClient(url, key).from('product_ratings').select('product_id, average, review_count');
+  if (error) console.error('[ratings]', error.message);
+  return Object.fromEntries((data ?? []).map((r) => [r.product_id, { average: Number(r.average), count: r.review_count }]));
+}

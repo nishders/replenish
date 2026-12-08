@@ -12,7 +12,8 @@ import { OrderDate } from '@/components/order/OrderDate';
 import { FlavourArt } from '@/components/product/FlavourArt';
 import { SHOP_HREF } from '@/components/site/content';
 import { cartActions } from '@/lib/cart';
-import { cansIn, type Order } from '@/lib/orders';
+import { cansIn, type Order, type OrderItem } from '@/lib/orders';
+import { reviewsHref } from '@/lib/reviews';
 import s from './orders.module.css';
 
 const cx = (...k: (string | false | undefined)[]) => k.filter(Boolean).join(' ');
@@ -90,7 +91,22 @@ function Steps() {
   );
 }
 
-function OrderCard({ order }: { order: Order }) {
+// "review this", or "reviewed ★4" once you have. Flavours no longer in the shop can't be reviewed.
+function ReviewLink({ item, stars }: { item: OrderItem; stars?: number }) {
+  if (!item.slug) return null;
+  return stars ? (
+    <a href={reviewsHref(item.slug)} aria-label={`you reviewed ${item.name}: ${stars} out of 5 stars. see your review`} className={s.reviewed}>
+      reviewed <span aria-hidden="true">★</span>
+      {stars}
+    </a>
+  ) : (
+    <a href={reviewsHref(item.slug)} aria-label={`review ${item.name}`} className={s.reviewThis}>
+      review this
+    </a>
+  );
+}
+
+function OrderCard({ order, myRatings }: { order: Order; myRatings: Record<string, number> }) {
   const router = useRouter();
   const [flag, setFlag] = useState<'added' | 'full' | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -130,9 +146,17 @@ function OrderCard({ order }: { order: Order }) {
           {shown.map((i) => (
             <li key={i.name} className={s.tile}>
               <FlavourArt art={i} alt={`${i.name} can`} width={192} height={192} sizes="96px" className={s.tileImg} />
-              <span className={s.tileName}>{i.name}</span>
+              <span className={s.tileText}>
+                <span className={s.tileName}>{i.name}</span>
+                <span className={s.phone}>
+                  <ReviewLink item={i} stars={i.slug ? myRatings[i.slug] : undefined} />
+                </span>
+              </span>
               <span aria-label={`quantity ${i.quantity}`} className={s.tileQty}>
                 × {i.quantity}
+              </span>
+              <span className={s.desk}>
+                <ReviewLink item={i} stars={i.slug ? myRatings[i.slug] : undefined} />
               </span>
             </li>
           ))}
@@ -179,7 +203,8 @@ function OrderCard({ order }: { order: Order }) {
   );
 }
 
-export function OrdersPage({ orders, failed }: { orders: Order[]; failed: boolean }) {
+// `myRatings`: flavour slug -> the stars you gave it, for the review links.
+export function OrdersPage({ orders, failed, myRatings }: { orders: Order[]; failed: boolean; myRatings: Record<string, number> }) {
   const router = useRouter();
   const [limit, setLimit] = useState(PAGE);
   const [retrying, setRetrying] = useState(false);
@@ -241,7 +266,7 @@ export function OrdersPage({ orders, failed }: { orders: Order[]; failed: boolea
         ) : (
           <div className={s.list}>
             {orders.slice(0, limit).map((o) => (
-              <OrderCard key={o.number} order={o} />
+              <OrderCard key={o.number} order={o} myRatings={myRatings} />
             ))}
             {total > PAGE &&
               (limit < total ? (

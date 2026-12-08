@@ -190,6 +190,46 @@
   font-size: 17px;
   line-height: 1.1;
 }
+.tileText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.reviewThis,
+.reviewed {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--text-link);
+}
+.reviewThis {
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.reviewThis:hover {
+  text-underline-offset: 7px;
+}
+.reviewed {
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: var(--border-thin) solid var(--ink-900);
+  border-radius: var(--radius-pill);
+  background: var(--nish-100);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-900);
+  text-decoration: none;
+}
+.reviewed:hover {
+  background: var(--nish-200);
+  color: var(--ink-900);
+}
 .tileQty {
   font-family: var(--font-mono);
   font-size: 15px;
@@ -521,6 +561,18 @@
   }
   .seeDetails {
     transform: none;
+  }
+  .reviewThis,
+  .reviewed {
+    min-height: 44px;
+  }
+  .reviewed {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
   }
   .phoneTotal {
     display: flex;

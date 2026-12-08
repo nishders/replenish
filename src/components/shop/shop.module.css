@@ -131,6 +131,33 @@
   font-size: 14px;
   white-space: nowrap;
 }
+.rating {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-900);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: text-underline-offset var(--dur-base) var(--ease-squish);
+}
+.rating:hover {
+  color: var(--ink-900);
+  text-underline-offset: 7px;
+}
+.ratingNone {
+  font-size: 13px;
+  color: var(--ink-700);
+}
+.ratingStar {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1;
+}
 .cardLine {
   font-family: var(--font-mono);
   font-size: 13px;
@@ -241,6 +268,18 @@
     font-size: 12px;
     line-height: 1.45;
     min-height: 0;
+  }
+  .rating {
+    min-height: 44px;
+    margin: -6px 0;
+    font-size: 13px;
+  }
+  .ratingNone {
+    align-items: flex-start;
+    margin: 0;
+    padding: 6px 0;
+    font-size: 12px;
+    line-height: 1.4;
   }
   .price {
     order: 1;
