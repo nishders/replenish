@@ -19,7 +19,7 @@ export function SiteNav({ active, accountQuip }: { active?: string; accountQuip?
   const toCart = () => router.push(CART_HREF);
   return (
     <>
-      <header className={s.nav}>
+      <header className={s.nav} data-vt-top>
         <div className={s.desk}>
           <NavBar links={NAV_LINKS} active={active} cartCount={count} onCart={toCart} account={<AccountNav quip={accountQuip} />} />
         </div>

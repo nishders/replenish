@@ -29,7 +29,7 @@ export function AdminShell({ email, counts, children }: { email: string; counts:
 
   return (
     <div className={s.shell}>
-      <div role="note" className={s.modeBar}>
+      <div role="note" className={s.modeBar} data-vt-top>
         <Icon name="shield" size={16} />
         <span>admin mode. with great power comes zero protein.</span>
       </div>

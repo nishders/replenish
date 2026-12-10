@@ -12,7 +12,7 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 export function SiteHeader({ active, accountQuip }: { active?: string; accountQuip?: string }) {
   return (
     <>
-      <Ticker />
+      <Ticker style={{ viewTransitionName: 'site-ticker' }} />
       <SiteNav active={active} accountQuip={accountQuip} />
     </>
   );

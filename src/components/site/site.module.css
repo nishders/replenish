@@ -17,6 +17,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  view-transition-name: site-nav; /* stays still during page transitions */
 }
 
 /* ---------- phone footer ---------- */

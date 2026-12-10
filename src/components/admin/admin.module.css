@@ -28,6 +28,7 @@
   color: var(--ink-900);
 }
 .modeBar {
+  view-transition-name: admin-mode; /* stays still during page changes */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,6 +47,7 @@
   display: flex;
 }
 .side {
+  view-transition-name: admin-side; /* stays still during page changes */
   width: 248px;
   flex-shrink: 0;
   overflow-y: auto;
@@ -158,6 +160,7 @@
 
 /* phone top bar + tabs */
 .topBar {
+  view-transition-name: admin-top; /* stays still during page changes */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -184,6 +187,7 @@
   cursor: pointer;
 }
 .tabs {
+  view-transition-name: admin-tabs; /* stays still during page changes */
   position: sticky;
   top: 0;
   z-index: 5;
