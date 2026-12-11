@@ -11,14 +11,17 @@ export const FORGOT_HREF = '/forgot-password';
 export const CART_HREF = '/cart';
 export const CHECKOUT_HREF = '/checkout';
 export const ORDERS_HREF = '/orders';
-export const GITHUB_HREF = 'https://github.com/nishders/replenish';
+export const GITHUB_HREF = 'https://github.com/nishders';
+
+// A flavour's card on the shop page.
+export const flavourHref = (slug: string) => `${SHOP_HREF}#${slug}`;
 
 export const NAV_LINKS: NavItem[] = [
   { label: 'shop', id: 'shop', href: SHOP_HREF, quip: "it's all free" },
   { label: 'what is this?', id: 'about', href: ABOUT_HREF, quip: 'good question' },
 ];
 
-const flavourLinks = LINEUP.map((f) => ({ label: f.name, href: SHOP_HREF }));
+const flavourLinks = LINEUP.map((f) => ({ label: f.name, href: flavourHref(f.flavour) }));
 const accountLinks = [
   { label: 'log in', href: LOGIN_HREF },
   { label: 'my orders', href: ORDERS_HREF },

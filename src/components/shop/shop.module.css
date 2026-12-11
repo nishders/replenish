@@ -74,6 +74,7 @@
   }
 }
 .card {
+  scroll-margin-top: 96px; /* clear the sticky nav when a flavour link jumps here */
   display: flex;
   flex-direction: column;
   background: var(--cream-50);

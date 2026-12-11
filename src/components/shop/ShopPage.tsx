@@ -39,7 +39,7 @@ function RatingLink({ product, rating }: { product: Product; rating?: Rating }) 
 
 function ProductCard({ product, rating }: { product: Product; rating?: Rating }) {
   return (
-    <article className={s.card}>
+    <article id={product.slug} className={s.card}>
       <div className={s.cardArt}>
         <FlavourArt art={product} alt={`${product.name} can`} sizes="(max-width: 1100px) 50vw, 25vw" className={s.cardImg} />
         <span className={s.cardSticker}>

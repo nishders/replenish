@@ -2,14 +2,14 @@ import Image from 'next/image';
 import { Accordion } from '@/components/ds/Accordion';
 import { sceneSrc } from '@/components/ds/assets';
 import { BenefitTile } from '@/components/ds/BenefitTile';
-import { Button } from '@/components/ds/Button';
 import { NutritionPanel } from '@/components/ds/NutritionPanel';
 import { Pack } from '@/components/ds/Pack';
 import { ReviewCard } from '@/components/ds/ReviewCard';
 import { Sticker } from '@/components/ds/Sticker';
 import { Ticker } from '@/components/ds/Ticker';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
-import { SHOP_HREF } from '@/components/site/content';
+import { flavourHref } from '@/components/site/content';
+import { CaseStudyButton } from './CaseStudyButton';
 import { BENEFITS, FAQ, LINEUP, REVIEWS, ZERO_TICKER } from './content';
 import s from './landing.module.css';
 import { ShopForFree } from './ShopForFree';
@@ -101,7 +101,7 @@ export function LandingPage() {
           </div>
           <div className={cx(s.grid4, s.lineup)}>
             {LINEUP.map((f) => (
-              <a key={f.flavour} href={SHOP_HREF} className={s.card}>
+              <a key={f.flavour} href={flavourHref(f.flavour)} className={s.card}>
                 <Image
                   src={sceneSrc(f.flavour)}
                   alt={`${f.name} can`}
@@ -172,9 +172,7 @@ export function LandingPage() {
             </p>
             <p className={s.aboutNote}>Nothing is sold. Everything is free. No drinks will arrive, ever. Made by nish.</p>
             <div className={s.aboutCta}>
-              <Button variant="outline" arrow quip="the only real thing here">
-                see the case study
-              </Button>
+              <CaseStudyButton />
               <span className={cx(s.trueBit, s.desk)}>this bit&apos;s true ~</span>
             </div>
           </div>
