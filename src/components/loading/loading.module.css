@@ -1,0 +1,57 @@
+/* Loading screens: shown the moment a page is clicked, while its server work finishes.
+   Same placeholder look as the "my orders" loading screen. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 70vh;
+  padding: 48px 28px 72px;
+  box-sizing: border-box;
+}
+.line {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: var(--border-thick) solid var(--cream-300);
+  border-radius: var(--radius-lg);
+  background: var(--cream-50);
+}
+.sk {
+  display: block;
+  border-radius: 10px;
+  background: var(--cream-300);
+}
+.card,
+.form {
+  animation: pulse 1600ms ease-in-out infinite;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .form {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .main {
+    padding: 28px 16px 48px;
+  }
+}

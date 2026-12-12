@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, ViewTransition } from 'react';
+import { useAuth } from '@/lib/useAuth';
 
 // Page transitions ("the slurp" or "the can roll", with a caption), using the browser's View Transitions:
 // when the page changes, the browser takes a picture of the old page and shows it on top while the new page
@@ -152,10 +153,25 @@ function play(stage: HTMLDivElement, admin: boolean, memory: Memory) {
   };
 }
 
+// Members-only pages send logged-out visitors to log in (the server enforces this). Knowing that here skips a step:
+// otherwise the page's loading screen would animate in, then a second animation would follow to the login page.
+// Returns the page to come back to after logging in (same as the server's choice), or null if anyone can visit.
+function loginReturn(path: string) {
+  if (path === '/checkout') return '/cart';
+  if (path === '/orders' || path.startsWith('/order/')) return path;
+  if (path === '/admin' || path.startsWith('/admin/')) return '/admin';
+  return null;
+}
+
 // Plain links (nav bar, footer, buttons) normally reload the whole page, which can't animate.
 // This sends clicks on links within the site through the app's router instead, so the page changes in place.
 function useInAppLinks() {
   const router = useRouter();
+  const { user, ready } = useAuth();
+  const loggedOut = useRef(false);
+  useEffect(() => {
+    loggedOut.current = ready && !user;
+  }, [user, ready]);
   useEffect(() => {
     const inApp = (e: Event) => {
       const a = (e.target as Element | null)?.closest?.('a[href]');
@@ -171,7 +187,8 @@ function useInAppLinks() {
       const href = inApp(e);
       if (!href) return;
       e.preventDefault();
-      router.push(href);
+      const back = loggedOut.current ? loginReturn(new URL(href, location.href).pathname) : null;
+      router.push(back ? `/login?next=${back}` : href);
     };
     // Start fetching a page as soon as someone points at (or touches) its link.
     const warmed = new Set<string>();

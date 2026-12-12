@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, MouseEvent } from 'react';
-import { packSrc, type Flavour } from '@/components/ds/assets';
+import { packWebSrc, type Flavour } from '@/components/ds/assets';
 import s from './auth.module.css';
 
 type Drifter = { x: number; d: number; o: number; dx: number; r0: number; r1: number } & (
@@ -95,7 +95,7 @@ export function AuthBackdrop({ word, phone = false }: { word: string; phone?: bo
           {'can' in it ? (
             // eslint-disable-next-line @next/next/no-img-element -- decorative, animated with the Web Animations API
             <img
-              src={packSrc(it.can)}
+              src={packWebSrc(it.can, true)}
               alt=""
               draggable={false}
               className={s.driftCan}

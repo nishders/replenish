@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties, type HTMLAttributes, type MouseEvent } from 'react';
-import { packSrc, type Flavour } from './assets';
+import { packWebSrc, type Flavour } from './assets';
 
 export const FLAVOURS: Record<Flavour, { color: string; tint: string; label: string; fg: string }> = {
   vanilla: { color: 'var(--flavour-vanilla)', tint: 'var(--flavour-vanilla-tint)', label: 'vanilla-ish', fg: 'var(--ink-900)' },
@@ -29,7 +29,7 @@ export function Pack({ flavour = 'vanilla', size = 220, src, hoverSrc, tilt = 'l
   const [own, setOwn] = useState(false);
   const [t, setT] = useState({ x: 0, y: 0 });
   const on = hovered ?? own;
-  const img = src || packSrc(flavour);
+  const img = src || packWebSrc(flavour);
   const w = size * 0.401;
 
   const move = (e: MouseEvent<HTMLSpanElement>) => {
